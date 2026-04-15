@@ -1,0 +1,667 @@
+﻿<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workshop-promptit</title>
+    <style>
+      :root {
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        color: #18212b;
+        background: #f4f6f8;
+        line-height: 1.5;
+        font-weight: 400;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #root {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at top, rgba(219, 228, 237, 0.75) 0%, rgba(219, 228, 237, 0.1) 60%, transparent 100%),
+          #e9eef3;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #2463eb;
+        outline-offset: 2px;
+      }
+
+      .page-shell {
+        padding: 32px 16px 40px;
+      }
+
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .hero {
+        min-height: 232px;
+        margin-bottom: 24px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #35506b;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 14px 0 12px;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.08;
+      }
+
+      .intro {
+        max-width: 720px;
+        margin: 0;
+        color: #425466;
+        font-size: 1.05rem;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding: 8px;
+        border: 1px solid #d6dde5;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 14px 32px rgba(24, 33, 43, 0.06);
+      }
+
+      .toggle-button {
+        border: 1px solid #c9d3dd;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #314254;
+        padding: 11px 16px;
+        font-weight: 600;
+      }
+
+      .toggle-button.active {
+        border-color: #18212b;
+        background: #18212b;
+        color: #ffffff;
+      }
+
+      .cards {
+        display: grid;
+        gap: 18px;
+      }
+
+      .prompt-card {
+        padding: 22px;
+        border: 1px solid #d8e0e7;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 16px 34px rgba(24, 33, 43, 0.07);
+      }
+
+      .placeholder-card {
+        min-height: 360px;
+        align-content: start;
+      }
+
+      .placeholder-block {
+        min-height: 180px;
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .card-top {
+        margin-bottom: 16px;
+      }
+
+      .step-label {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: #45617d;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .prompt-card h2 {
+        margin: 0 0 6px;
+        font-size: 1.35rem;
+      }
+
+      .hint {
+        margin: 0;
+        color: #5c6d7d;
+      }
+
+      .prompt-block {
+        margin: 0;
+        padding: 18px;
+        border-radius: 16px;
+        background: #f7f9fb;
+        border: 1px solid #e0e6ec;
+        color: #18212b;
+        font-family: "Consolas", "SFMono-Regular", "Courier New", monospace;
+        font-size: 0.96rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .copy-button {
+        border: 0;
+        border-radius: 12px;
+        background: #1c7c54;
+        color: #ffffff;
+        padding: 12px 16px;
+        font-weight: 700;
+      }
+
+      .copy-button:hover {
+        background: #176645;
+      }
+
+      .feedback {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .feedback.success {
+        color: #176645;
+      }
+
+      .feedback.error {
+        color: #b73a3a;
+      }
+
+      .footer-note {
+        margin-top: 24px;
+        color: #516170;
+        text-align: center;
+        font-size: 0.96rem;
+      }
+
+      @media (max-width: 640px) {
+        .page-shell {
+          padding: 20px 12px 28px;
+        }
+
+        .prompt-card {
+          padding: 16px;
+          border-radius: 16px;
+        }
+
+        .prompt-block {
+          padding: 14px;
+          font-size: 0.9rem;
+        }
+
+        .copy-button,
+        .toggle-button {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .mode-switch {
+          display: grid;
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script>
+      const fullPrompts = [
+        {
+          step: "Vaihe 1",
+          title: "Arvioi verkkosivun sisältö",
+          hint: "Korvaa linkki omalla sivullasi, ja lisää kontekstitiedot jotka auttavat arvioimaan sisältöä. Lisää promptiin myös kuvat verkkosivusta.",
+          prompt: `Olet verkkosivusisällön strategisti, joka on erikoistunut matkailualan yritysten konversio-optimointiin. Ajattelet samanaikaisesti kolmesta näkökulmasta: matkailijan psykologia, yrityksen konversiotavoite ja tekstin selkeys.
+
+Arvioi seuraavan verkkosivun sisältö: [VERKKOSIVUN URL]
+
+Konteksti arvioinnin tueksi:
+- Yrityksen toimiala ja tarjooma: [ESIM. "Maatilamatkailuyritys, luontoaktiviteetit Etelä-Pohjanmaalla"]
+- Sivun ensisijainen tavoite: [ESIM. "saada kävijä varaamaan retki / pyytämään tarjous / ostamaan lahjakortti"]
+- Kohderyhmä: [ESIM. "kotimaiset matkailijat, 30–50v, etsivät autenttista maalaismiljöötä"]
+- Kohderyhmän tärkein ongelma tai tarve: [ESIM. "haluavat unohtumattoman loman ilman stressaavaa suunnittelua"]
+- Suurin kilpailija tai vaihtoehto jonka kanssa kilpaillaan: [ESIM. "Booking.com, muut Etelä-Pohjanmaan matkailuyritykset"] (valinnainen)
+
+Käytä tätä 7 kohdan viitekehystä:
+1. Käyttäjän tarve
+2. Motivaation osuvuus
+3. Arvolupauksen selkeys
+4. Kitka
+5. Luottamus / epävarmuuden vähentäminen
+6. Silmäiltävyys ja selkeä kieli
+7. Call to actionin selkeys
+
+Matkailualan erityishuomiot arvioinnissa:
+- Luottamus-osiossa: arvioi erityisesti social proof (arvostelut, referenssit, sertifikaatit)
+- Kitka-osiossa: huomioi varaamisen monimutkaisuus (hinnat, saatavuus, ryhmäkoko, peruutusehdot)
+- Motivaatio-osiossa: erottele asiakkaan funktionaalinen tarve (kuljetus, majoitus) emotionaalisesta tarpeesta (elämys, muisto, lepo, seikkailu)
+- Arvolupaus-osiossa: miten sivu erottuu Booking.comista tai muista aggregaattoreista ja kilpailijoista?
+- Call to action -osiossa: huomioi ostoprosessin vaihe — onko kävijä vasta haaveilemassa, suunnittelemassa vai valmis varaamaan?
+
+Ohjeet:
+- Anna jokaisesta kohdasta arvosana 1–5.
+- Perustele jokainen arvosana lyhyesti.
+- Nosta esiin täsmälliset tekstikohdat, jotka vaikuttavat arvioon.
+- Erota selvästi:
+  - mikä toimii hyvin
+  - mikä heikentää tekstin vaikuttavuutta
+- Lopuksi kerro:
+  1. kolme tärkeintä ongelmaa
+  2. mitä kannattaa muuttaa ensin
+  3. millainen parempi versio tämän sivun tekstistä pitäisi olla`,
+        },
+        {
+          step: "Vaihe 2",
+          title: "Paranna tekstiä arvioinnin perusteella",
+          hint: "Liitä hakasulkeisiin parannettava tekstipätkä sivuiltasi.",
+          prompt: `Teit juuri arvioinnin verkkosivun sisällöstä. Kirjoita nyt parannettu versio 
+sivun tekstistä arvioinnin pohjalta.
+
+Tässä on alkuperäinen teksti sivulta, jota haluan sinun muokkaavan:
+
+[LISÄÄ VALITSEMASI TEKSTI TÄHÄN]
+
+Ohjeet parannetun version kirjoittamiseen:
+- Säilytä yrityksen oma ääni ja tyyli mahdollisimman pitkälle
+- Korjaa kolme tärkeintä tunnistettua ongelmaa
+- Pidä rakenne samanlaisena kuin alkuperäisessä, ellei rakenne itse ole ongelma
+- Kirjoita ihmiselle, älä hakukoneelle
+
+Muotoile vastaus näin:
+1. PARANNETTU TEKSTI
+2. MUUTOSLOKI — mitä muutettiin ja miksi`,
+        },
+        {
+          step: "Vaihe 3",
+          title: "Käännä teksti englanniksi kansainväliselle kohderyhmälle",
+          hint: "Täytä kansainvälisen kohderyhmän kontekstitiedot",
+          prompt: `Käännä ja muokkaa nyt sama teksti englanniksi kansainväliselle kohderyhmälle.
+
+
+Kansainvälisen kohderyhmän konteksti:
+- Kohderyhmä: [ESIM. "saksalaiset luontomatkailijat, 35–55v" / "brittiläiset kulttuurimatkailijat"]
+- Heidän tärkein motivaationsa: [ESIM. "aito suomalainen maaseutukokemus, pois massamatkailusta"]
+- Mistä he tyypillisesti löytävät palvelun: [ESIM. "Google, Instagram, kansainväliset matkailublogit"]
+
+Ohjeet:
+- Älä käännä suoraan — mukauta viesti kansainväliselle lukijalle
+- Korosta elementtejä jotka ovat erityisen vetovoimaisia ulkomaalaisille 
+  (autenttisuus, eksoottisuus, turvallisuus, helppous)
+- Lisää tarvittaessa kontekstia jota suomalainen lukija ei tarvitse 
+  (esim. sijainti, saavutettavuus, etäisyys isommista kaupungeista)
+- Käytä kansainvälisesti ymmärrettävää englantia — vältä liian 
+  suomalaista sanastoa tai sisäpiiriviittauksia
+- Pidä CTA selkeänä ja matalakynnyksistä — kansainvälinen asiakas 
+  epäröi enemmän kuin kotimainen
+
+Muotoile vastaus näin:
+1. ENGLISH VERSION (kokonaisuudessaan)
+2. ADAPTATION NOTES — mitä muutettiin pelkän käännöksen sijaan ja miksi`,
+        },
+        {
+          step: "BONUSVAIHE",
+          title: "Luo kuva parannetusta nettisivusta",
+          hint: "Täytä visuaaliset tyyliohjeet.",
+          prompt: `Luo nyt visuaalinen 
+näkymä siitä miltä parannettu sivu voisi näyttää.
+
+Yrityksen visuaalinen tyyli:
+- Värimaailma: [ESIM. "maaläheinen, vihreä ja ruskea" / "käytä alkuperäisen sivun värejä"]
+- Tunnelma: [ESIM. "lämmin ja kutsuva" / "ammattimainen ja selkeä"]
+- Kuvastyle: [ESIM. "autenttisia luontokuvia" / "ihmisiä luonnossa, ei stockkuvia"]
+
+Ohjeet:
+- Luo realistinen näkymä parannetusta hero-osiosta ja ensimmäisestä CTA:sta
+- Näytä miten teksti, kuvat ja painikkeet asettuvat sivulla
+- Heijasta matkailualan tunnelmaa ja kohderyhmän odotuksia
+- Pidä asettelu selkeänä ja mobiiliystävällisenä`,
+        },
+      ];
+
+      const task2Prompts = [
+        {
+          step: "Prompti 1",
+          title: "Ammattimainen matkailukuva verkkosivulle",
+          hint: "Korvaa hakasulkeissa olevat kohdat omilla tiedoillasi.",
+          prompt: `Ammattimaisella matkailukuvaustyylinä toteutettu kuva verkkosivulle, 
+joka esittelee [AKTIVITEETTI TAI PALVELU, ESIM. "opastettua luontovaellusta 
+suomalaisessa koivumetsässä"].
+
+Kuvassa [HENKILÖT, ESIM. "kaksi noin 40-vuotiasta aikuista, rento vaatetus, 
+aito ilo — ei poserata"].
+Ympäristö: [ESIM. "vehreä suomalainen maaseutu, myöhäinen kesä"].
+Tunnelma: [ESIM. "seikkailullinen mutta rento, saavutettava, aito"].
+Formaatti: vaakasuuntainen, korkea resoluutio, sopii verkkosivun sisältöosioon.
+Tyyli: aito matkailudokumentaarinen valokuvaus, luonnonmukaiset värit.`,
+        },
+        {
+          step: "Prompti 2",
+          title: "Tunnelmallinen kuva pariskunnille suunnatun matkailuelämyksen verkkosivulle",
+          hint: "Korvaa hakasulkeissa olevat kohdat omilla tiedoillasi.",
+          prompt: `Tunnelmallinen kuva pariskunnille suunnatun matkailuelämyksen 
+verkkosivulle.
+
+Kuvassa [PÄÄAIHE, ESIM. "pariskunta istuu järvenrannalla, 
+kahvikupit kädessä, katsovat maisemaa — ei kameraan"].
+Ympäristö: [ESIM. "rauhallinen suomalainen järvimaisema, 
+syysilta tai kesäyö"].
+Tunnelma: [ESIM. "hidas, arjesta irrottautuminen — 
+vihdoin aikaa toisillemme"].
+Valaistus: [ESIM. "kultainen auringonlasku, lämmin ja pehmeä"].
+Formaatti: vaakasuuntainen, korkea resoluutio, sopii hero-kuvaksi.
+Tyyli: romanttinen mutta aito, ei liian lavastettu.`,
+        },
+        {
+          step: "Prompti 3",
+          title: "Tunnelmallinen matkailukuva englanniksi",
+          hint: "Korvaa hakasulkeissa olevat kohdat omilla tiedoillasi.",
+          prompt: `A mood-driven travel photography image evoking [TUNNE, ESIM. "peaceful 
+escape from everyday life"] for a [YRITYSTYYPPI] website.
+
+No people — focus purely on [ESIM. "a misty morning lake view in Finnish 
+countryside, a wooden dock, calm water, birch trees in background"].
+Mood: [ESIM. "serene, quiet luxury, untouched nature"].
+Lighting: [ESIM. "soft morning mist, cool blue and green tones"].
+Format: wide landscape, high resolution, suitable for full-width website banner.
+Style: fine art travel photography, minimal, breathtaking.`,
+        },
+        {
+          step: "",
+          title: "Yksi esimerkki",
+          hint: "",
+          prompt: `A mood-driven travel photography image evoking whimsy for a hotel website. 
+
+No people, focus purely on a Seinäjoki Hotel. 
+Mood: Wes Anderson. 
+Lighting: pink tones. 
+Format: wide landscape, high resolution, suitable for full-width website banner.
+Style: fine art travel photography, minimal, breathtaking.`,
+        },
+      ];
+
+      const task3Prompts = [
+        {
+          step: "Prompti 1",
+          title: "Deep research tekoälyhausta ja näkyvyydestä",
+          hint: "Korvaa hakasulkeissa olevat kohdat yrityksesi tiedoilla.",
+          prompt: `Tee kattava tutkimus siitä, miten tekoälypohjaiset hakupalvelut ja 
+assistentit (kuten ChatGPT, Google AI Overview, Perplexity, Claude) 
+valitsevat lähteitä ja suosittelevat yrityksiä hakutuloksissaan.
+
+Tutki erityisesti matkailualan näkökulmasta ja suhteessa tähän yritykseen:
+
+Yrityksen tiedot:
+- Yrityksen nimi ja URL: [YRITYKSEN NIMI JA VERKKOSIVUN URL]
+- Toimiala ja tarjooma: [ESIM. "maatilamatkailu, Etelä-Pohjanmaa"]
+- Kohderyhmä: [ESIM. "lapsiperheet ja pariskunnat, kotimaiset matkailijat"]
+- Tärkeimmät hakusanat joilla halutaan löytyä: [ESIM. "maaseutumatkailu 
+  Etelä-Pohjanmaa, perheloma luonnossa, maatilavierailu Suomi"]
+
+Tutki seuraavat osa-alueet:
+
+1. MITEN TEKOÄLYHAKU VALITSEE LÄHTEET
+   - Mitkä tekijät vaikuttavat siihen että yritys päätyy 
+     tekoälyhaun suosituksiin?
+   - Miten perinteinen SEO eroaa tekoälyhaulle optimoinnista (GEO, 
+     generative engine optimization)?
+   - Mitä sisältöformaatteja ja rakenteita tekoälyhaku suosii?
+
+2. AUKTORITEETTI JA LUOTTAVUUS
+   - Miten yrityksen auktoriteetti rakentuu tekoälyhaun silmissä?
+   - Mikä rooli arvosteluilla, maininnoilla ja backlinkeillä on?
+   - Mitkä ulkopuoliset lähteet (hakemistot, matkailusivustot, 
+     some) ovat tärkeimmät matkailualalla?
+
+3. SISÄLTÖSTRATEGIA
+   - Millainen sisältö auttaa matkailuyritystä nousemaan 
+     tekoälyhakujen suosituksiin?
+   - Miten usein kysyttyihin kysymyksiin vastaaminen (FAQ) 
+     vaikuttaa näkyvyyteen?
+   - Mikä on paikallisen SEOn merkitys tekoälyhaussa?
+
+4. KILPAILIJA-ANALYYSI
+   - Miten vastaavat matkailuyritykset näkyvät tällä hetkellä 
+     tekoälyhauissa?
+   - Mitä he tekevät paremmin kuin [YRITYKSEN NIMI]?
+   - Mitkä ovat helpoimmat nopeat voitot joilla päästä ohi 
+     kilpailijoista?
+
+5. KONKREETTISET TOIMENPITEET
+   - Lista prioriteettijärjestyksessä: mitä pitää tehdä ensin?
+   - Mitkä muutokset verkkosivuille tuovat nopeimman hyödyn?
+   - Mitä sisältöä kannattaa luoda seuraavaksi?
+
+Muotoile vastaus näin:
+1. YHTEENVETO — tärkeimmät löydökset lyhyesti
+2. NYKYTILA-ANALYYSI — miten [YRITYKSEN NIMI] näkyy nyt
+3. TÄRKEIMMÄT KEHITYSKOHTEET — priorisoitu lista
+4. TOIMENPIDESUUNNITELMA — konkreettiset seuraavat askeleet
+5. LÄHTEET — mistä lisätietoa`,
+        },
+      ];
+
+      const taskTabs = [
+        {
+          id: "task1",
+          label: "Tehtävä 1",
+          title: "Verkkotekstien kehittäminen tekoälyllä",
+          intro:
+            "Käy promptit läpi järjestyksessä ja korvaa hakasulkeissa olevat kohdat omalla sisällölläsi.",
+        },
+        {
+          id: "task2",
+          label: "Tehtävä 2",
+          title: "Markkinointikuvan luominen tekoälyllä",
+          intro:
+            "Tässä on valmiita prompteja kuvanluomiseen joita voit halutessasi käyttää ja muokata vapaastti.",
+        },
+        {
+          id: "task3",
+          label: "Tehtävä 3",
+          title: "SEO ja tekoälynäkyvyys",
+          intro: "Tässä on promptipohja deep researchia varten jota voit halutessasi käyttää.",
+        },
+      ];
+
+      const feedbackDurationMs = 2400;
+      const e = React.createElement;
+
+      function App() {
+        const [activeTask, setActiveTask] = React.useState("task1");
+        const [feedbackByStep, setFeedbackByStep] = React.useState({});
+
+        const activeTaskMeta = taskTabs.find((task) => task.id === activeTask) || taskTabs[0];
+        const visiblePrompts =
+          activeTask === "task1"
+            ? fullPrompts
+            : activeTask === "task2"
+              ? task2Prompts
+              : activeTask === "task3"
+                ? task3Prompts
+                : [];
+
+        const handleCopy = async (step, promptText) => {
+          try {
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+              throw new Error("Clipboard API not available");
+            }
+
+            await navigator.clipboard.writeText(promptText);
+            setFeedbackByStep((current) => ({
+              ...current,
+              [step]: { type: "success", message: "Prompti kopioitu." },
+            }));
+          } catch (error) {
+            setFeedbackByStep((current) => ({
+              ...current,
+              [step]: {
+                type: "error",
+                message: "Kopiointi ei onnistunut. Kopioi prompti manuaalisesti.",
+              },
+            }));
+          } finally {
+            window.setTimeout(() => {
+              setFeedbackByStep((current) => {
+                if (!current[step]) {
+                  return current;
+                }
+
+                const next = { ...current };
+                delete next[step];
+                return next;
+              });
+            }, feedbackDurationMs);
+          }
+        };
+
+        const renderPlaceholder = (taskLabel) =>
+          e(
+            "article",
+            { className: "prompt-card placeholder-card" },
+            e(
+              "div",
+              { className: "card-top" },
+              e("span", { className: "step-label" }, taskLabel),
+              e("h2", null, "Sisältö tulossa"),
+              e("p", { className: "hint" }, "Tähän tehtävään lisätään promptit myöhemmin."),
+            ),
+            e(
+              "div",
+              { className: "prompt-block placeholder-block" },
+              "Varaus paikalleen. Kun tehtävän sisältö valmistuu, se voidaan lisätä tähän näkymään.",
+            ),
+          );
+
+        return e(
+          "div",
+          { className: "page-shell" },
+          e(
+            "main",
+            { className: "page" },
+            e(
+              "header",
+              { className: "hero" },
+              e("span", { className: "badge" }, "Workshop-promptit"),
+              e("h1", null, activeTaskMeta.title),
+              e("p", { className: "intro" }, activeTaskMeta.intro),
+            ),
+            e(
+              "section",
+              { className: "mode-switch", "aria-label": "Tehtävät" },
+              taskTabs.map((task) =>
+                e(
+                  "button",
+                  {
+                    key: task.id,
+                    type: "button",
+                    className:
+                      activeTask === task.id ? "toggle-button active" : "toggle-button",
+                    onClick: () => setActiveTask(task.id),
+                    "aria-pressed": activeTask === task.id,
+                  },
+                  task.label,
+                ),
+              ),
+            ),
+            e(
+              "section",
+              { className: "cards", "aria-live": "polite" },
+              visiblePrompts.map((item) => {
+                    const feedback = feedbackByStep[`${activeTask}-${item.step}`];
+
+                    return e(
+                      "article",
+                      { className: "prompt-card", key: `${activeTask}-${item.step}` },
+                      e(
+                        "div",
+                        { className: "card-top" },
+                        e("span", { className: "step-label" }, item.step),
+                        e("h2", null, item.title),
+                        e("p", { className: "hint" }, item.hint),
+                      ),
+                      e("pre", { className: "prompt-block" }, item.prompt),
+                      e(
+                        "div",
+                        { className: "card-actions" },
+                        e(
+                          "button",
+                          {
+                            type: "button",
+                            className: "copy-button",
+                            onClick: () => handleCopy(`${activeTask}-${item.step}`, item.prompt),
+                          },
+                          "Kopioi prompti",
+                        ),
+                        feedback
+                          ? e(
+                              "p",
+                              {
+                                className:
+                                  feedback.type === "success"
+                                    ? "feedback success"
+                                    : "feedback error",
+                                role: "status",
+                              },
+                              feedback.message,
+                            )
+                          : null,
+                      ),
+                    );
+                  }),
+            ),
+            e(
+              "footer",
+              { className: "footer-note" },
+              "No pixels were harmed in the making of this page. Vibecoded by Ville",
+            ),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+    </script>
+  </body>
+</html>
+
